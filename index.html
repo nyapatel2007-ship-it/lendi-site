@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lendi</title>
+<meta name="claude:search" content="Homepage for Lendi, a peer-to-peer clothing rental app for Wake Forest students. Explains how students rent and lend outfits from each other on campus, with a photo hero, three-step how-it-works and a link to the privacy policy. Minimal cream and charcoal fashion-brand look.">
+<meta name="description" content="Lendi is the shared college closet: rent and lend clothes with other Wake Forest students, same day, no shipping.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F4EF,#1A1815);--ink:light-dark(#1A1815,#F7F4EF);--mute:light-dark(#6E675D,#B3AB9F);--band:light-dark(#1A1815,#0F0E0C);--bandink:#F7F4EF;--tag:light-dark(#ECE6DC,#26231F);--line:light-dark(#DDD5C8,#3A3631)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+nav .logo{font-size:32px;text-decoration:none;line-height:1}
+nav .links{display:flex;gap:22px;font-size:15px}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+</style>
+<header class="wrap">
+  <nav>
+    <a class="logo serif" href="index.html">lendi.</a>
+    <div class="links"><a href="#how">How it works</a><a href="privacy.html">Privacy</a></div>
+  </nav>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding:24px 0 72px}
+.hero h1{font-size:clamp(44px,6vw,72px);line-height:1.02;margin:0 0 20px;font-weight:600}
+.hero p.lead{font-size:19px;color:var(--mute);max-width:30em;margin:0 0 28px}
+.pill{display:inline-block;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px}
+.hero small{display:block;margin-top:14px;color:var(--mute);font-size:14px}
+.hero img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px;padding-top:8px}.hero img{aspect-ratio:4/3}}
+</style>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1 class="serif">The shared college closet.</h1>
+    <p class="lead">Rent and lend clothes with other Wake Forest students. Formals, game days, date parties, interviews: same day, on campus, no shipping.</p>
+    <span class="pill">Coming to the App Store this spring</span>
+    <small>For Wake Forest students with an @wfu.edu email.</small>
+  </div>
+  <img src="hero.jpg" alt="A student in a flowing white dress walking through a grassy field at sunset">
+</section>
+
+<style>
+.band{background:var(--band);color:var(--bandink);padding:72px 0}
+.band h2{font-size:clamp(34px,4.5vw,48px);line-height:1.05;margin:0 0 36px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.steps div{border-top:1px solid #4A453E;padding-top:18px}
+.steps b{display:block;font-size:18px;margin-bottom:6px}
+.steps p{margin:0;color:#C9C1B4}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2 class="serif">Rent. Lend. Repeat.</h2>
+    <div class="steps">
+      <div><b>List in seconds</b><p>Snap your item and its tag. Lendi fills in the brand, size, description and a suggested price.</p></div>
+      <div><b>Request and chat</b><p>Find something for Friday, pick your dates and send a request. Once the lender accepts, you coordinate pickup in the app.</p></div>
+      <div><b>Hand off, return, rate</b><p>Meet on campus, confirm the handoff and return in the app, and rate each other afterward.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:72px 0}
+.why div{background:var(--tag);border-radius:16px;padding:24px}
+.why b{display:block;font-size:17px;margin-bottom:6px}
+.why p{margin:0;color:var(--mute)}
+@media(max-width:760px){.why{grid-template-columns:1fr}}
+</style>
+<section class="wrap why">
+  <div><b>Campus only</b><p>Every account is a verified Wake Forest student, so you always know who you're renting from.</p></div>
+  <div><b>Same day</b><p>No shipping and no waiting a week. Borrow tonight's outfit from someone across the quad.</p></div>
+  <div><b>Lenders get paid</b><p>Turn the dress you wore once into money. Payments run securely through Stripe.</p></div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+</style>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Lendi LLC · Winston-Salem, NC</span>
+    <span>Contact: nyapatel2007@gmail.com</span>
+    <a href="privacy.html">Privacy policy</a>
+  </div>
+</footer>
+
+</body>
+</html>
