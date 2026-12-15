@@ -39,7 +39,16 @@ nav .links a:hover{color:var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding:24px 0 72px}
 .hero h1{font-size:clamp(44px,6vw,72px);line-height:1.02;margin:0 0 20px;font-weight:600}
 .hero p.lead{font-size:19px;color:var(--mute);max-width:30em;margin:0 0 28px}
-.pill{display:inline-block;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px}
+.wl{max-width:460px}
+.wl .row{display:flex;gap:8px;flex-wrap:wrap}
+.wl input[type=email],.wl input[type=text]{flex:1 1 180px;font:inherit;font-size:16px;padding:14px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.wl input:focus{outline:2px solid var(--ink);outline-offset:2px}
+.wl button{font:inherit;font-weight:600;font-size:15px;padding:14px 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;min-height:48px}
+.wl button:disabled{opacity:.6;cursor:default}
+.wl label{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;cursor:pointer}
+.wl input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.wl .msg{min-height:24px;margin-top:12px;font-size:15px;font-weight:500}
+.wl .done{background:var(--tag);border-radius:16px;padding:18px 20px}
 .hero small{display:block;margin-top:14px;color:var(--mute);font-size:14px}
 .hero img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block}
 @media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px;padding-top:8px}.hero img{aspect-ratio:4/3}}
@@ -49,8 +58,16 @@ nav .links a:hover{color:var(--ink)}
   <div>
     <h1 class="serif">The shared college closet.</h1>
     <p class="lead">Rent and lend clothes with other Wake Forest students. Formals, game days, date parties, interviews: same day, on campus, no shipping.</p>
-    <span class="pill">Coming to the App Store this spring</span>
-    <small>For Wake Forest students with an @wfu.edu email.</small>
+    <form class="wl" id="wl" novalidate>
+      <div class="row">
+        <input type="text" id="wl-name" placeholder="First name" autocomplete="given-name" aria-label="Your first name" required>
+        <input type="email" id="wl-email" placeholder="you@wfu.edu" autocomplete="email" aria-label="Your Wake Forest email" required>
+        <button type="submit" id="wl-btn">Get early access</button>
+      </div>
+      <label><input type="checkbox" id="wl-lend"> I have clothes I'd lend</label>
+      <div class="msg" id="wl-msg" role="status"></div>
+    </form>
+    <small>Launching at Wake Forest in January. We'll email you the download link the day it's live.</small>
   </div>
   <img src="hero.jpg" alt="A student in a flowing white dress walking through a grassy field at sunset">
 </section>
@@ -101,5 +118,70 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   </div>
 </footer>
 
+<script>
+{
+  const URL_ = "https://salpzuumxzygwvztfnfy.supabase.co/rest/v1/rpc/join_waitlist";
+  const KEY = "sb_publishable_TgVTVy3J_b1IySlG6FMLIg_NUvNhfs5";
+  const form = document.getElementById("wl");
+  const name = document.getElementById("wl-name");
+  const email = document.getElementById("wl-email");
+  const lend = document.getElementById("wl-lend");
+  const btn = document.getElementById("wl-btn");
+  const msg = document.getElementById("wl-msg");
+
+  const done = (text) => {
+    form.innerHTML = "";
+    const d = document.createElement("div");
+    d.className = "done";
+    d.textContent = text;
+    form.appendChild(d);
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const first = name.value.trim();
+    const value = email.value.trim().toLowerCase();
+    if (!first) {
+      msg.textContent = "Add your first name.";
+      name.focus();
+      return;
+    }
+    if (!/^[^\s@]+@wfu\.edu$/.test(value)) {
+      msg.textContent = "Please use your @wfu.edu email.";
+      email.focus();
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = "Adding you…";
+    try {
+      const res = await fetch(URL_, {
+        method: "POST",
+        headers: {
+          "apikey": KEY,
+          "Authorization": "Bearer " + KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          p_name: first, p_email: value, p_grad_year: null,
+          p_role: lend.checked ? "both" : "rent", p_org: null, p_ref: null
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        btn.disabled = false;
+        msg.textContent = (data && data.message) ? String(data.message) : "Something went wrong. Please try again.";
+        return;
+      }
+      const spot = Number(data.position) > 0 ? " You're #" + Number(data.position) + " on the list." : "";
+      done("You're in!" + spot + (lend.checked
+        ? " We'll email you the download link on launch day, and reach out about listing your clothes early."
+        : " We'll email you the download link the day Lendi launches."));
+    } catch (err) {
+      btn.disabled = false;
+      msg.textContent = "Something went wrong. Please try again.";
+    }
+  });
+}
+</script>
 </body>
 </html>
