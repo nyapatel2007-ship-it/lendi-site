@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're confirmed · Lendi</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F4EF,#1A1815);--ink:light-dark(#1A1815,#F7F4EF);--mute:light-dark(#6E675D,#B3AB9F)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+.logo{font-size:40px;line-height:1;margin-bottom:40px}
+h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:0 0 14px}
+p{color:var(--mute);font-size:17px;max-width:24em;margin:0 auto}
+.err{display:none}
+.is-error .ok{display:none}
+.is-error .err{display:block}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo serif">lendi.</div>
+  <div class="ok">
+    <h1 class="serif">You're confirmed.</h1>
+    <p>Your email is verified. Head back to the Lendi app and sign in.</p>
+  </div>
+  <div class="err">
+    <h1 class="serif">This link expired.</h1>
+    <p>Confirmation links only work once and expire after a while. Open the Lendi app and sign in to get a new one.</p>
+  </div>
+</main>
+<script>
+  // Supabase puts the result in the URL after "#". Show the error message if the link failed,
+  // then clear the URL so the sign-in tokens don't stay in the address bar.
+  var h = location.hash + location.search;
+  if (/error/.test(h)) document.body.classList.add('is-error');
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
