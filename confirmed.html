@@ -17,7 +17,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-u
 h1{font-size:clamp(36px,8vw,52px);line-height:1.05;margin:0 0 14px}
 p{color:var(--mute);font-size:17px;max-width:24em;margin:0 auto}
 .btn{display:none;margin:28px auto 0;padding:14px 28px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;font-size:16px}
-.has-app .btn{display:inline-block}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.has-app #open,.needs-confirm #confirm{display:inline-block}
 .err{display:none}
 .is-error .ok{display:none}
 .is-error .err{display:block}
@@ -30,6 +31,7 @@ p{color:var(--mute);font-size:17px;max-width:24em;margin:0 auto}
     <h1 class="serif">You're confirmed.</h1>
     <p id="okmsg">Your email is verified. Head back to the Lendi app.</p>
     <a id="open" class="btn" href="lendi://auth-callback">Open Lendi</a>
+    <button id="confirm" class="btn" type="button">Confirm my email</button>
   </div>
   <div class="err">
     <h1 class="serif">This link expired.</h1>
@@ -37,22 +39,49 @@ p{color:var(--mute);font-size:17px;max-width:24em;margin:0 auto}
   </div>
 </main>
 <script>
-  // Supabase sends people here after they tap the confirmation link, with a
-  // sign-in code in the URL. On a phone with Lendi installed, hand that code to
-  // the app (lendi://auth-callback) so they're signed in without typing anything.
+  // The confirmation email links here with a one-time token_hash.
+  // We never use it on page load (Wake's email scanner opens links first and
+  // would use it up). On an iPhone we hand it to the Lendi app, which confirms
+  // and signs them in. Elsewhere, they press "Confirm my email".
+  var SUPABASE = 'https://salpzuumxzygwvztfnfy.supabase.co';
+  var KEY = 'sb_publishable_TgVTVy3J_b1IySlG6FMLIg_NUvNhfs5';
   var q = location.search, h = location.hash;
+  var p = new URLSearchParams(q);
+  var tokenHash = p.get('token_hash'), type = p.get('type') || 'email';
+  var msg = document.getElementById('okmsg');
+  var iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  function showError() { document.body.className = 'is-error'; }
+
   if (/error/.test(q + h)) {
-    document.body.classList.add('is-error');
-  } else if (/code=|access_token=/.test(q + h)) {
+    showError();
+  } else if (tokenHash || /code=|access_token=/.test(q + h)) {
     var appLink = 'lendi://auth-callback' + q + h;
     document.getElementById('open').href = appLink;
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    document.querySelector('.ok h1').textContent = 'Almost there.';
+    if (iOS) {
       document.body.classList.add('has-app');
-      document.getElementById('okmsg').textContent = 'Your email is verified. Opening Lendi\u2026';
-      location.href = appLink;
-    } else document.getElementById('okmsg').textContent = 'Your email is verified. Open Lendi on your phone to start.';
+      msg.textContent = 'Tap Open Lendi to confirm your email and sign in.';
+      location.href = appLink;      // opens the app if it's installed
+    }
+    if (tokenHash) {
+      document.body.classList.add('needs-confirm');
+      if (!iOS) msg.textContent = 'Press the button to confirm your email, then open Lendi on your phone.';
+      document.getElementById('confirm').onclick = function () {
+        this.disabled = true;
+        fetch(SUPABASE + '/auth/v1/verify', {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: type, token_hash: tokenHash })
+        }).then(function (r) {
+          if (!r.ok) throw 0;
+          document.body.className = '';
+          document.querySelector('.ok h1').textContent = "You're confirmed.";
+          msg.textContent = 'Your email is verified. Open Lendi and you\u2019ll be signed in.';
+        }).catch(showError);
+      };
+    }
   }
-  // Clear the code from the address bar.
   if (q || h) history.replaceState(null, '', location.pathname);
 </script>
 </body>
